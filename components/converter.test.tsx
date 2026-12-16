@@ -10,6 +10,20 @@ vi.mock("sonner", () => ({
 }));
 import { toast } from "sonner";
 
+// 저장 컨트롤은 로그아웃 상태로 두고, 이 파일은 변환과 내보내기만 검증한다.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/",
+}));
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    auth: {
+      getClaims: async () => ({ data: null, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+    },
+  }),
+}));
+
 const short = {
   title: "코드 리뷰",
   author: "김도현",
