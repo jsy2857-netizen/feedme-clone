@@ -4,4 +4,7 @@
 
 - [ui-composition](ui-composition.md) — Read when choosing UI components, page composition, visual tokens, or custom interface boundaries.
 - [dependency-versions](dependency-versions.md) — Read when upgrading dependencies, pinning versions, or wondering why TypeScript stays on 6.x.
+- [page-conversion](page-conversion.md) — Read when changing how a URL is fetched and turned into Markdown, the `/api/convert` route, or its address checks and fetch limits.
+- [llm-handoff](llm-handoff.md) — Read when changing the ChatGPT/Claude open buttons, prompt handling, or the link-versus-clipboard threshold.
+- [converter-layout](converter-layout.md) — Read when rearranging the converter screen, especially the export panel order on narrow screens.
 - [skill-installation](skill-installation.md) — Read when installing, updating, or editing project skills, or wondering why `.claude/skills` holds copies instead of symlinks.
