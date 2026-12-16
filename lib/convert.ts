@@ -48,6 +48,18 @@ function isTimeout(e: unknown): boolean {
   return name === "TimeoutError" || name === "AbortError";
 }
 
+function pickCharset(contentType: string, head: Uint8Array): string {
+  const fromHeader = contentType.match(/charset=["']?([\w-]+)/i)?.[1];
+  const sniffed = new TextDecoder("latin1").decode(head.slice(0, 2048)).match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1];
+  const label = fromHeader ?? sniffed ?? "utf-8";
+  try {
+    new TextDecoder(label);
+    return label;
+  } catch {
+    return "utf-8";
+  }
+}
+
 async function readLimited(res: Response, maxBytes: number): Promise<string> {
   const declared = Number(res.headers.get("content-length"));
   if (declared > maxBytes) throw new ConvertError("too_large");
@@ -65,7 +77,9 @@ async function readLimited(res: Response, maxBytes: number): Promise<string> {
     }
     chunks.push(value);
   }
-  return new TextDecoder().decode(Buffer.concat(chunks));
+  const bytes = Buffer.concat(chunks);
+  const charset = pickCharset(res.headers.get("content-type") ?? "", bytes);
+  return new TextDecoder(charset).decode(bytes);
 }
 
 async function assertPublic(url: URL, lookup: NonNullable<ConvertDeps["lookup"]>) {

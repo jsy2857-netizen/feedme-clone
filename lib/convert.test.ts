@@ -59,6 +59,17 @@ describe("convertUrl 성공", () => {
   });
 });
 
+describe("문자셋", () => {
+  test("EUC-KR 응답도 한글이 깨지지 않는다", async () => {
+    // "한글"의 EUC-KR 바이트: C7 D1 B1 DB
+    const head = new TextEncoder().encode("<html><head><title>");
+    const tail = new TextEncoder().encode(`</title></head><body><article><p>${"abc ".repeat(150)}</p></article></body></html>`);
+    const body = new Uint8Array([...head, 0xc7, 0xd1, 0xb1, 0xdb, ...tail]);
+    const d = deps(() => new Response(body, { headers: { "content-type": "text/html; charset=euc-kr" } }));
+    expect((await convertUrl("https://example.com/a", d)).title).toBe("한글");
+  });
+});
+
 describe("convertUrl 오류", () => {
   test("형식이 잘못되면 invalid", async () => {
     expect(await code(convertUrl("nope", deps(() => html(page()))))).toBe("invalid");

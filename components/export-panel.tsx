@@ -70,7 +70,7 @@ export function ExportPanel({ article, selected, custom, onSelect, onCustomChang
       });
       return;
     }
-    const written = navigator.clipboard.writeText(plan.text);
+    const written = Promise.resolve().then(() => navigator.clipboard.writeText(plan.text));
     window.open(plan.url, "_blank", "noopener");
     written.then(
       () =>
