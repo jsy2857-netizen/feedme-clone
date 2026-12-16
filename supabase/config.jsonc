@@ -1,0 +1,12 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "feedme-clone",
+
+  // Only the properties declared here are pushed to the hosted project.
+  "auth": {
+    "email": {
+      // Course setup: users can sign in right after sign-up, without a confirmation mail.
+      "enable_confirmations": false
+    }
+  }
+}
