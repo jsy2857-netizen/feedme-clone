@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   ArrowUpRightIcon,
   ClipboardCopyIcon,
@@ -35,9 +36,11 @@ type Props = {
   custom: string;
   onSelect: (value: string | null) => void;
   onCustomChange: (value: string) => void;
+  /** 패널 맨 아래에 붙는 보관 영역(저장, 삭제). 위쪽 구성과 순서는 그대로 둔다. */
+  children?: ReactNode;
 };
 
-export function ExportPanel({ article, selected, custom, onSelect, onCustomChange }: Props) {
+export function ExportPanel({ article, selected, custom, onSelect, onCustomChange, children }: Props) {
   const prompt = promptText(selected, custom);
 
   async function copy() {
@@ -145,6 +148,16 @@ export function ExportPanel({ article, selected, custom, onSelect, onCustomChang
           </Button>
         </div>
       </section>
+      {children}
     </Card>
+  );
+}
+
+export function ExportPanelSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2.5 border-t p-4">
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      {children}
+    </section>
   );
 }

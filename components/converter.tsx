@@ -3,11 +3,12 @@
 import { useRef, useState } from "react";
 import { CircleAlertIcon, Loader2Icon, XIcon } from "lucide-react";
 
-import { ExportPanel } from "@/components/export-panel";
-import { MarkdownView } from "@/components/markdown-view";
+import { ArticleView } from "@/components/article-view";
+import { ExportPanelSection } from "@/components/export-panel";
+import { SaveControl } from "@/components/save-control";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Article } from "@/lib/handoff";
@@ -32,8 +33,6 @@ export function Converter() {
   const [busy, setBusy] = useState(false);
   const [article, setArticle] = useState<Article | null>(null);
   const [error, setError] = useState<ErrorState | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [custom, setCustom] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
   const inFlight = useRef(false);
@@ -54,8 +53,6 @@ export function Converter() {
     setBusy(true);
     setError(null);
     setArticle(null);
-    setSelected(null);
-    setCustom("");
     try {
       const res = await fetch("/api/convert", {
         method: "POST",
@@ -83,8 +80,6 @@ export function Converter() {
     setUrl("");
     setArticle(null);
     setError(null);
-    setSelected(null);
-    setCustom("");
     inputRef.current?.focus();
   }
 
@@ -194,38 +189,11 @@ export function Converter() {
       )}
 
       {article && !busy && (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <ExportPanel
-            article={article}
-            selected={selected}
-            custom={custom}
-            onSelect={setSelected}
-            onCustomChange={setCustom}
-          />
-          <article className="min-w-0 lg:order-first">
-            <Card className="gap-0 py-0">
-              <CardHeader className="gap-1.5 border-b p-5">
-                <h2 className="font-heading text-xl leading-snug font-semibold wrap-anywhere">
-                  {article.title || "(제목 없음)"}
-                </h2>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.8125rem] text-muted-foreground">
-                  {article.author && <span>{article.author}</span>}
-                  <a
-                    href={article.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="wrap-anywhere underline-offset-4 hover:underline"
-                  >
-                    {new URL(article.source).hostname}
-                  </a>
-                </div>
-              </CardHeader>
-              <div className="px-5 pb-5">
-                <MarkdownView>{article.markdown}</MarkdownView>
-              </div>
-            </Card>
-          </article>
-        </div>
+        <ArticleView key={article.source} article={article}>
+          <ExportPanelSection title="저장">
+            <SaveControl article={article} />
+          </ExportPanelSection>
+        </ArticleView>
       )}
     </div>
   );
